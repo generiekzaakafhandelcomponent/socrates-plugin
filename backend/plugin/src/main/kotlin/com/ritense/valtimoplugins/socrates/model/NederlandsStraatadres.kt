@@ -12,5 +12,5 @@ data class NederlandsStraatadres(
     val locatieomschrijving: String? = null,
     val postcode: String,
     val straatnaam: String,
-    val woonplaatsnaam: String
+    val woonplaatsnaam: String,
 ) : Adres
