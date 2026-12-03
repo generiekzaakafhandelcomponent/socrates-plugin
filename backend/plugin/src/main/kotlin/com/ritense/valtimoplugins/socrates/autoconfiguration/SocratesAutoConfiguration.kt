@@ -16,7 +16,6 @@
 
 package com.ritense.valtimoplugins.socrates.autoconfiguration
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimoplugins.socrates.client.SocratesClient
 import com.ritense.valtimoplugins.socrates.plugin.SocratesPluginFactory
@@ -24,26 +23,19 @@ import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.ObjectMapper
 
 @AutoConfiguration
 class SocratesAutoConfiguration {
-
     @Bean
     @ConditionalOnMissingBean(SocratesClient::class)
-    fun createSocratesClient(
-        restClientBuilder: RestClient.Builder,
-    ): SocratesClient {
-        return SocratesClient(restClientBuilder)
-    }
+    fun createSocratesClient(restClientBuilder: RestClient.Builder): SocratesClient = SocratesClient(restClientBuilder)
 
     @Bean
     @ConditionalOnMissingBean(SocratesPluginFactory::class)
     fun createsocratesPluginFactory(
         pluginService: PluginService,
         socratesClient: SocratesClient,
-        maooer: ObjectMapper
-    ): SocratesPluginFactory {
-        return SocratesPluginFactory(pluginService, socratesClient, maooer)
-    }
-
+        maooer: ObjectMapper,
+    ): SocratesPluginFactory = SocratesPluginFactory(pluginService, socratesClient, maooer)
 }

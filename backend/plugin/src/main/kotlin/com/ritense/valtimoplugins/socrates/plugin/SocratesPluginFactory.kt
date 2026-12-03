@@ -16,22 +16,19 @@
 
 package com.ritense.valtimoplugins.socrates.plugin
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.plugin.PluginFactory
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimoplugins.socrates.client.SocratesClient
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
 
 @Component
 @SkipComponentScan
 class SocratesPluginFactory(
     pluginService: PluginService,
     val client: SocratesClient,
-    val mapper: ObjectMapper
+    val mapper: ObjectMapper,
 ) : PluginFactory<SocratesPlugin>(pluginService) {
-
-    override fun create(): SocratesPlugin {
-        return SocratesPlugin(client, mapper)
-    }
+    override fun create(): SocratesPlugin = SocratesPlugin(client, mapper)
 }

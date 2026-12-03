@@ -4,5 +4,5 @@ import com.fasterxml.jackson.annotation.JsonProperty
 
 data class Rol(
     @JsonProperty("Rolomschrijving")
-    val rolomschrijving: String
+    val rolomschrijving: String,
 )
