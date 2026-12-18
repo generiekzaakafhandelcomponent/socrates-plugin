@@ -35,7 +35,6 @@ import java.io.IOException
 import java.net.URI
 import java.nio.charset.StandardCharsets
 
-
 @Component
 @SkipComponentScan
 class SocratesClient(
@@ -47,74 +46,76 @@ class SocratesClient(
         zaakId: String,
         loBehandeld: LoBehandeld,
         betrokkenen: List<Betrokkene>?,
-        authentication: HttpClientAuthenticator?
+        authentication: HttpClientAuthenticator?,
     ): LOBehandeldRespons {
-        val requestBody = LOBehandeldRequest(
-            identificatie = zaakId,
-            loBehandeld = loBehandeld,
-            betrokkenen = betrokkenen
-        )
+        val requestBody =
+            LOBehandeldRequest(
+                identificatie = zaakId,
+                loBehandeld = loBehandeld,
+                betrokkenen = betrokkenen,
+            )
 
-        val response = try {
-            val clientBuilder = restClientBuilder
-                .clone()
-                .requestInterceptor { request, body, execution ->
-                    logRequest(request, body)
-                    val response = execution.execute(request, body)
-                    logResponse(request, response)
-                    response
-                }
+        val response =
+            try {
+                val clientBuilder =
+                    restClientBuilder
+                        .clone()
+                        .requestInterceptor { request, body, execution ->
+                            logRequest(request, body)
+                            val response = execution.execute(request, body)
+                            logResponse(request, response)
+                            response
+                        }
 
-            authentication?.applyAuth(clientBuilder) ?: clientBuilder
+                authentication?.applyAuth(clientBuilder) ?: clientBuilder
 
-            clientBuilder
-                .build()
-                .post()
-                .uri {
-                    it.scheme(socratesBaseUri.scheme)
-                        .host(socratesBaseUri.host)
-                        .path(socratesBaseUri.path)
-                        .path(SOCRATES_API_LOBehandeld)
-                        .port(socratesBaseUri.port)
-                        .build()
-                }
-                .headers {
-                    it.contentType = MediaType.APPLICATION_JSON
-                }
-                .accept(MediaType.APPLICATION_JSON)
-                .body(requestBody)
-                .retrieve()
-                .body<LOBehandeldRespons>()
-        } catch (e: Exception) {
-            val safeException = sanitizeException(e)
+                clientBuilder
+                    .build()
+                    .post()
+                    .uri {
+                        it
+                            .scheme(socratesBaseUri.scheme)
+                            .host(socratesBaseUri.host)
+                            .path(socratesBaseUri.path)
+                            .path(SOCRATES_API_LOBehandeld)
+                            .port(socratesBaseUri.port)
+                            .build()
+                    }.headers {
+                        it.contentType = MediaType.APPLICATION_JSON
+                    }.accept(MediaType.APPLICATION_JSON)
+                    .body(requestBody)
+                    .retrieve()
+                    .body<LOBehandeldRespons>()
+            } catch (e: Exception) {
+                val safeException = sanitizeException(e)
 
-            when (e.cause) {
-                is IOException -> {
-                    val msg = "error connecting to Socrates"
-                    logger.error { "$msg\n${sanitizeStackTrace(e)}" }
-                    throw SocratesError(safeException, msg, null, "SOCRATES_ERROR")
-                }
+                when (e.cause) {
+                    is IOException -> {
+                        val msg = "error connecting to Socrates"
+                        logger.error { "$msg\n${sanitizeStackTrace(e)}" }
+                        throw SocratesError(safeException, msg, null, "SOCRATES_ERROR")
+                    }
 
-                is HttpClientErrorException -> {
-                    val excep = e.cause as HttpClientErrorException
-                    val errorResponse = excep.getResponseBodyAs(ErrorResponse::class.java)
-                    logger.error { "error request to Socrates\n${sanitizeStackTrace(e)}" }
-                    throw SocratesError(safeException, null, errorResponse, "SOCRATES_ERROR")
-                }
+                    is HttpClientErrorException -> {
+                        val excep = e.cause as HttpClientErrorException
+                        val errorResponse = excep.getResponseBodyAs(ErrorResponse::class.java)
+                        logger.error { "error request to Socrates\n${sanitizeStackTrace(e)}" }
+                        throw SocratesError(safeException, null, errorResponse, "SOCRATES_ERROR")
+                    }
 
-                is HttpServerErrorException -> {
-                    val msg = "error connecting to Socrates"
-                    logger.error { "$msg\n${sanitizeStackTrace(e)}" }
-                    throw SocratesError(safeException, msg, null, "SOCRATES_ERROR")
-                }
+                    is HttpServerErrorException -> {
+                        val msg = "error connecting to Socrates"
+                        logger.error { "$msg\n${sanitizeStackTrace(e)}" }
+                        throw SocratesError(safeException, msg, null, "SOCRATES_ERROR")
+                    }
 
-                else -> {
-                    val msg = "unknown error met het aanmaken dienst in Socrates"
-                    logger.error { "$msg\n${sanitizeStackTrace(e)}" }
-                    throw SocratesError(safeException, msg, null, "SOCRATES_ERROR")
+                    else -> {
+                        val msg = "unknown error met het aanmaken dienst in Socrates"
+                        logger.error { "$msg\n${sanitizeStackTrace(e)}" }
+                        throw SocratesError(safeException, msg, null, "SOCRATES_ERROR")
+                    }
                 }
             }
-        }
 
         if (response == null) {
             throw IllegalStateException("no response")
@@ -126,7 +127,10 @@ class SocratesClient(
         return response
     }
 
-    private fun logRequest(request: HttpRequest, body: ByteArray?) {
+    private fun logRequest(
+        request: HttpRequest,
+        body: ByteArray?,
+    ) {
         logger.debug { "${"Request: {} {}"} ${request.method} ${request.uri}" }
         logHeaders(request.headers)
 
@@ -136,7 +140,10 @@ class SocratesClient(
         }
     }
 
-    private fun logResponse(request: HttpRequest?, response: ClientHttpResponse) {
+    private fun logResponse(
+        request: HttpRequest?,
+        response: ClientHttpResponse,
+    ) {
         logger.debug { "${"Response status: {}"} ${response.getStatusCode()}" }
         logHeaders(response.headers)
         val responseBody: ByteArray = response.getBody().readAllBytes()
@@ -146,26 +153,26 @@ class SocratesClient(
     }
 
     private fun logHeaders(headers: HttpHeaders) {
-        headers.forEach { (key, value) ->
+        headers.forEach { key, value ->
             logger.debug { "$key: $value" }
         }
     }
 
-    private fun maskSensitiveFields(json: String): String {
-        return listOf("bankrekening", "bankrekeningPartner", "bankrekeningDerde")
+    private fun maskSensitiveFields(json: String): String =
+        listOf("bankrekening", "bankrekeningPartner", "bankrekeningDerde")
             .fold(json) { acc, field ->
                 acc.replace(Regex(""""$field"\s*:\s*"([^"]*)"""")) { match ->
                     val original = match.groupValues[1]
-                    val masked = if (original.length <= 4) {
-                        "****"
-                    } else {
-                        "*".repeat(original.length - 4) + original.takeLast(4)
-                    }
+                    val masked =
+                        if (original.length <= 4) {
+                            "****"
+                        } else {
+                            "*".repeat(original.length - 4) + original.takeLast(4)
+                        }
 
                     """"$field":"$masked""""
                 }
             }
-    }
 
     private fun sanitizeException(e: Exception): Exception {
         val sanitized = Exception(maskSensitiveFields(e.message ?: ""))
@@ -173,12 +180,12 @@ class SocratesClient(
         return sanitized
     }
 
-    private fun sanitizeStackTrace(e: Exception): String {
-        return maskSensitiveFields(e.stackTraceToString())
-    }
+    private fun sanitizeStackTrace(e: Exception): String = maskSensitiveFields(e.stackTraceToString())
 
     companion object {
         private val logger = KotlinLogging.logger {}
+
+        @Suppress("ktlint:standard:property-naming") // Public name, kept
         const val SOCRATES_API_LOBehandeld = "/LOBehandeld"
     }
 }

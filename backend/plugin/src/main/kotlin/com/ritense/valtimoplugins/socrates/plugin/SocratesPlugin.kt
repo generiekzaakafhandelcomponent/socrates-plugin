@@ -16,8 +16,6 @@
 
 package com.ritense.valtimoplugins.socrates.plugin
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
 import com.ritense.plugin.annotation.Plugin
 import com.ritense.plugin.annotation.PluginAction
 import com.ritense.plugin.annotation.PluginActionProperty
@@ -35,18 +33,19 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.delegate.BpmnError
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.springframework.web.ErrorResponse
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
 import java.net.URI
 
 @Plugin(
     key = "socrates",
     title = "Socrates Plugin",
-    description = "Add service to Socrates"
+    description = "Add service to Socrates",
 )
 open class SocratesPlugin(
     private val socratesClient: SocratesClient,
     private val mapper: ObjectMapper,
 ) {
-
     @PluginProperty(key = "socratesApiUrl", secret = false)
     lateinit var socratesApiUrl: URI
 
@@ -63,14 +62,14 @@ open class SocratesPlugin(
         key = "dienst-aanmaken",
         title = "Dienst aanmaken in Socrates",
         description = "Dienst aanmaken service in Socrates",
-        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START]
+        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START],
     )
     open fun dienstAanmaken(
         execution: DelegateExecution,
         @PluginActionProperty zaakId: String,
         @PluginActionProperty loBehandeldInputProcessVariable: String,
         @PluginActionProperty betrokkenenInputProcessVariable: String?,
-        @PluginActionProperty processVariableName: String
+        @PluginActionProperty processVariableName: String,
     ) {
         setsocratesClientParams()
         logger.debug { "dienst-aanmaken start" }
@@ -80,17 +79,18 @@ open class SocratesPlugin(
             val loBehandeld = mapper.convertValue<LoBehandeld>(loBehandeldInput)
 
             var betrokkenen: List<Betrokkene> = emptyList()
-            if(execution.hasVariable(betrokkenenInputProcessVariable)) {
+            if (execution.hasVariable(betrokkenenInputProcessVariable)) {
                 val betrokkenenInput = execution.getVariable(betrokkenenInputProcessVariable)
                 betrokkenen = mapper.convertValue<List<Betrokkene>>(betrokkenenInput)
             }
 
-            val response = socratesClient.dienstAanmaken(
-                zaakId = zaakId,
-                loBehandeld = loBehandeld,
-                betrokkenen = betrokkenen,
-                authentication = authenticationPluginConfiguration
-            )
+            val response =
+                socratesClient.dienstAanmaken(
+                    zaakId = zaakId,
+                    loBehandeld = loBehandeld,
+                    betrokkenen = betrokkenen,
+                    authentication = authenticationPluginConfiguration,
+                )
 
             execution.setVariable(processVariableName, response)
         } catch (e: Exception) {
@@ -116,19 +116,20 @@ open class SocratesPlugin(
         val rc = rootCause(this.exception)
         val cause = "${rc::class.simpleName}: ${rc.message}"
 
-        val safeBody: Any? = when (val b = this.error) {
-            is ErrorResponse -> b
-            is String -> b
-            is Map<*, *> -> b
-            null -> null
-            else -> b.toString()
-        }
+        val safeBody: Any? =
+            when (val b = this.error) {
+                is ErrorResponse -> b
+                is String -> b
+                is Map<*, *> -> b
+                null -> null
+                else -> b.toString()
+            }
 
         return ProcessErrorPayload(
             errorCode = this.errorCode,
             message = this.exception.message ?: "Socrates call failed",
             cause = cause,
-            body = safeBody
+            body = safeBody,
         )
     }
 

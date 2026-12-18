@@ -35,10 +35,11 @@ dependencies {
     compileOnly("org.operaton.bpm:operaton-engine:$operatonVersion")
     compileOnly("org.springframework.boot:spring-boot-autoconfigure")
     compileOnly("org.springframework.boot:spring-boot-starter-web")
+    compileOnly("jakarta.validation:jakarta.validation-api")
 
     compileOnly("io.github.oshai:kotlin-logging:$kotlinLoggingVersion")
 
-    implementation("com.ritense.valtimoplugins:http-client-authentication:3.1.1")
+    implementation("com.ritense.valtimoplugins:http-client-authentication:4.0.0")
 
     // Testing
     testImplementation("com.ritense.valtimo:plugin-valtimo")

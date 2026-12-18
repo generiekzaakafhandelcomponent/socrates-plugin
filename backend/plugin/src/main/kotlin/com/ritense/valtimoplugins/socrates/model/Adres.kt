@@ -8,12 +8,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.EXISTING_PROPERTY,
     property = "SoortAdres",
-    visible = true
+    visible = true,
 )
 @JsonSubTypes(
     JsonSubTypes.Type(value = NederlandsStraatadres::class, name = "1"),
     JsonSubTypes.Type(value = NederlandsPostbusadres::class, name = "2"),
-    JsonSubTypes.Type(value = StraatadresBuitenland::class, name = "3")
+    JsonSubTypes.Type(value = StraatadresBuitenland::class, name = "3"),
 )
 sealed interface Adres {
     /**

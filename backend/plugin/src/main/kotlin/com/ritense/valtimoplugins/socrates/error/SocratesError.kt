@@ -4,5 +4,5 @@ data class SocratesError(
     val exception: Exception,
     val messages: String? = null,
     val error: Any?,
-    val errorCode: String
-): Exception(exception)
+    val errorCode: String,
+) : Exception(exception)

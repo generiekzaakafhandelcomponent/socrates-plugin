@@ -8,5 +8,5 @@ data class NederlandsPostbusadres(
     val locatieomschrijving: String? = null,
     val postbusnummer: Int,
     val postcode: String,
-    val woonplaatsnaam: String
+    val woonplaatsnaam: String,
 ) : Adres

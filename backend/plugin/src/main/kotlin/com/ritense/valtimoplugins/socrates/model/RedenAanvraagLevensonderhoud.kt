@@ -15,7 +15,6 @@ data class RedenAanvraagLevensonderhoud(
      * 11 = AndereReden
      */
     val onvoldoendeInkomen: String? = null,
-
     /**
      * 1 = WWUitkeringTeLaag
      * 2 = ZWUitkeringTeLaag
@@ -23,7 +22,6 @@ data class RedenAanvraagLevensonderhoud(
      * 4 = AanvullingOpAndereInkomsten
      */
     val teLaagInkomen: String? = null,
-
     /**
      * 1 = EindeWWUitkering
      * 2 = EindeZWUitkering
@@ -32,20 +30,17 @@ data class RedenAanvraagLevensonderhoud(
      * 5 = EindeOverigeUitkering
      */
     val uitkeringStopgezet: String? = null,
-
     /**
      * 1 = VerblijfsvergunningGekregen
      * 2 = VerblijfsvergunningGekregenEnVertrekUitAsielzoekerscentrum
      */
     val verblijfstatus: String? = null,
-
     /**
      * 1 = EigenUitkeringMaarNuSamenAanvraagMetPartner
      * 2 = RelatieVerbroken
      * 3 = PartnerOverleden
      */
     val wijzigingGezin: String? = null,
-
     /**
      * 1 = GestoptMetEigenBedrijf
      * 2 = EigenBedrijfOnvoldoendeInkomen
